@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bantting-be-deployment
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bantting-be
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bantting-be
+    spec:
+      terminationGracePeriodSeconds: 35
+      containers:
+        - image: scgskku/bantting-backend
+          imagePullPolicy: Always
+          name: bantting-be
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 8081
+          envFrom:
+            - secretRef:
+                name: bantting-be-secret
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: metrics
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: metrics
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3

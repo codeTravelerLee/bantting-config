@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bantting-be-ingress
+spec:
+  $patch: replace
+  tls:
+    - hosts:
+        - bantting.scg.sh
+      secretName: gitops-tls
+  rules:
+    - host: bantting.scg.sh
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-be-service
+                port:
+                  number: 80
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-be-service
+                port:
+                  number: 80

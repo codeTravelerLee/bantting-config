@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bantting-be-ingress
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-clusterissuer"
+    nginx.ingress.kubernetes.io/proxy-body-size: "30m"
+    # STOMP WebSocket(/ws) 유휴 연결 유지용 타임아웃임
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  tls:
+    - hosts:
+        - blabla.scg.skku.ac.kr
+      secretName: gitops-tls
+  rules:
+    - host: blabla.scg.skku.ac.kr
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-be-service
+                port:
+                  number: 80
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-be-service
+                port:
+                  number: 80
