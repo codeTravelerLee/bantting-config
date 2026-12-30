@@ -1,0 +1,37 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: bantting-qa
+
+# CI(promote-qa)가 main 푸시 시 이 값을 자동 갱신함
+commonAnnotations:
+  bantting.kr/source-commit: initial
+
+resources:
+  - ../../base
+
+# CI(promote-qa)가 yq로 digest를 갱신하는 대상임
+images:
+  - name: bantting-backend
+    newName: docker.io/CHANGE_ME_DOCKERHUB_NAMESPACE/bantting-backend
+    newTag: latest
+
+configMapGenerator:
+  - name: bantting-backend-config
+    literals:
+      - SPRING_PROFILES_ACTIVE=qa
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql.internal.example:3306/bantting_qa?serverTimezone=UTC&characterEncoding=UTF-8
+      - SPRING_DATA_REDIS_HOST=redis.internal.example
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_MAIL_HOST=smtp.internal.example
+      - SPRING_MAIL_PORT=587
+      - BANTTING_PUBLIC_BASE_URL=https://qa.bantting.example
+      - BANTTING_ASSET_BASE_URL=https://s3.qa.bantting.example/bantting-qa/public
+      - BANTTING_STORAGE_ENDPOINT=https://s3.qa.bantting.example
+      - BANTTING_STORAGE_PUBLIC_ENDPOINT=https://s3.qa.bantting.example
+      - BANTTING_STORAGE_REGION=us-east-1
+      - BANTTING_STORAGE_BUCKET=bantting-qa
+      - BANTTING_ADMIN_ALLOWED_CIDRS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+
+patches:
+  - path: patch.yaml

@@ -1,0 +1,52 @@
+# platform / backend / frontend × qa, prod Application 6개를 일괄 생성함
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: bantting
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - env: qa
+                  namespace: bantting-qa
+                - env: prod
+                  namespace: bantting-prod
+          - list:
+              elements:
+                - app: platform
+                - app: backend
+                - app: frontend
+  template:
+    metadata:
+      name: "bantting-{{ .app }}-{{ .env }}"
+      labels:
+        app.kubernetes.io/part-of: bantting
+        bantting.kr/env: "{{ .env }}"
+        bantting.kr/app: "{{ .app }}"
+    spec:
+      project: bantting
+      source:
+        repoURL: https://github.com/codeTravelerLee/bantting-config.git
+        targetRevision: main
+        path: "apps/{{ .app }}/overlays/{{ .env }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=false
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

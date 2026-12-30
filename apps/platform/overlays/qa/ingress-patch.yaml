@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bantting-web
+spec:
+  tls:
+    - hosts:
+        - qa.bantting.example
+      secretName: bantting-qa-tls
+  rules:
+    - host: qa.bantting.example
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-backend
+                port:
+                  number: 8080
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-backend
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-frontend
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bantting-admin
+spec:
+  tls:
+    - hosts:
+        - qa.bantting.example
+      secretName: bantting-qa-tls
+  rules:
+    - host: qa.bantting.example
+      http:
+        paths:
+          - path: /api/admin
+            pathType: Prefix
+            backend:
+              service:
+                name: bantting-backend
+                port:
+                  number: 8080

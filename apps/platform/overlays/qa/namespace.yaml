@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bantting-qa
+  labels:
+    app.kubernetes.io/part-of: bantting
+    bantting.kr/env: qa
+    # Pod Security Admission: 비루트·최소 권한 강제함
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

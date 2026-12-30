@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bantting-backend
+spec:
+  replicas: 1
+---
+# 단일 레플리카(qa)에서 노드 드레인이 막히지 않도록 minAvailable=0 으로 설정함
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bantting-backend
+spec:
+  minAvailable: 0
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: bantting-backend
+spec:
+  minReplicas: 1
+  maxReplicas: 2

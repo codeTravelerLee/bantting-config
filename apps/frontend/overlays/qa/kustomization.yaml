@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: bantting-qa
+
+# CI(promote-qa)가 main 푸시 시 이 값을 자동 갱신함
+commonAnnotations:
+  bantting.kr/source-commit: initial
+
+resources:
+  - ../../base
+
+# CI(promote-qa)가 yq로 digest를 갱신하는 대상임
+images:
+  - name: bantting-frontend
+    newName: docker.io/CHANGE_ME_DOCKERHUB_NAMESPACE/bantting-frontend
+    newTag: latest
+
+configMapGenerator:
+  - name: bantting-frontend-config
+    files:
+      - config.js
+      - storage.conf
+
+patches:
+  - path: patch.yaml
